@@ -133,7 +133,7 @@ export default function EditEmployeePage() {
   }
 
   return (
-    <div className="w-full px-2 md:px-8 lg:px-32 xl:px-64 mt-8">
+    <div className="w-full px-2 md:px-20 pb-20 mt-8">
       <div className="flex items-center mb-8">
         <button type="button" onClick={() => router.back()} className="mr-4 text-gray-600 hover:text-gray-900">
           <svg xmlns="http://www.w3.org/2000/svg" className="size-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">

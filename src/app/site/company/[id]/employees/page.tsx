@@ -7,9 +7,19 @@ import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "@
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Pencil, Trash } from "lucide-react";
 import { useEmpresa } from "@/context/empresa-context";
+import { useEmpleadoSeleccionado } from "@/context/empleado-context";
+import {
+  Breadcrumb,
+  BreadcrumbList,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbPage,
+  BreadcrumbSeparator
+} from "@/components/ui/breadcrumb";
 
 export default function EmployeesPage() {
   const [selectedEmployeeId, setSelectedEmployeeId] = useState<string | null>(null);
+  const { setEmpleado } = useEmpleadoSeleccionado();
   const { empresa, setEmpresa } = useEmpresa();
   const params = useParams();
   const router = useRouter();
@@ -64,8 +74,35 @@ export default function EmployeesPage() {
       ))
     : [];
 
+  // Get selected employee object
+  const selectedEmployee = employees.find(e => e._id === selectedEmployeeId);
+  // Actualiza el contexto cuando cambia el empleado seleccionado
+  React.useEffect(() => {
+    if (selectedEmployee) {
+      setEmpleado({
+        fullName: `${selectedEmployee.name || ''} ${selectedEmployee.lastname || ''}`.trim(),
+        cuil: selectedEmployee.cuil,
+        documentNumber: selectedEmployee.dni,
+        position: selectedEmployee.position,
+      });
+    } else {
+      setEmpleado(undefined);
+    }
+  }, [selectedEmployee, setEmpleado]);
+
   return (
     <div className="p-8">
+      <Breadcrumb className="mb-2">
+        <BreadcrumbList>
+          <BreadcrumbItem>
+            <BreadcrumbLink href="/site/company">Empresas</BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem>
+            <BreadcrumbPage>Empleados</BreadcrumbPage>
+          </BreadcrumbItem>
+        </BreadcrumbList>
+      </Breadcrumb>
       <div className="flex items-center justify-between mb-8">
         <h1 className="text-3xl font-bold">Empleados</h1>
         <Button className="bg-blue-600 hover:bg-blue-700 text-white font-semibold"
@@ -74,13 +111,24 @@ export default function EmployeesPage() {
           + Agregar Empleado
         </Button>
       </div>
-      <div className="mb-6">
+      <div className="mb-6 flex items-center gap-4">
         <Input
           placeholder="Buscar empleados..."
           className="w-full max-w-xl"
           value={search}
           onChange={e => setSearch(e.target.value)}
         />
+        <div className="flex gap-2">
+          <Button
+            className={`bg-blue-500 hover:bg-blue-600 text-white font-semibold rounded px-4 py-2 shadow ${!selectedEmployee ? 'opacity-50 cursor-not-allowed' : ''}`}
+            onClick={() => selectedEmployee && router.push(`/site/company/${companyId}/liquidaciones`)}
+            disabled={!selectedEmployee}
+          >
+            Ver Liquidaciones
+          </Button>
+          <Button className="bg-gray-100 hover:bg-gray-200 text-gray-700 rounded px-4 py-2 shadow" onClick={() => alert('Funcionalidad de exportar empleados próximamente.')}>Exportar</Button>
+          <Button className="bg-gray-100 hover:bg-gray-200 text-gray-700 rounded px-4 py-2 shadow" onClick={() => alert('Funcionalidad de importar empleados próximamente.')}>Importar</Button>
+        </div>
       </div>
       {(!employees || employees.length === 0) ? (
         <div className="text-center text-gray-500 py-8 border rounded bg-gray-50">
