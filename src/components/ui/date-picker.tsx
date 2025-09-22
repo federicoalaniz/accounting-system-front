@@ -29,11 +29,13 @@ export const DatePicker: React.FC<DatePickerProps> = ({ value, onChange, placeho
         <Calendar
           mode="single"
           selected={value}
+          month={value}
           onSelect={date => {
             onChange(date);
             setOpen(false);
           }}
           initialFocus
+          captionLayout="dropdown"
         />
       </PopoverContent>
     </Popover>
