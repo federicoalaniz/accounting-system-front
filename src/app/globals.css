@@ -1,0 +1,14 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Fix popover and calendar background for shadcn date picker */
+.bg-popover, .bg-background {
+	background-color: #fff !important;
+}
+
+/* Force accent color for select item hover */
+.select-item-hover {
+	background-color: #e0e7ff !important; /* Indigo-100 */
+	color: #3730a3 !important; /* Indigo-800 */
+}
